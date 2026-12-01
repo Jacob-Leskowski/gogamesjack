@@ -1,0 +1,83 @@
+{
+  "version": 11,
+  "randomSeed": "01b8ea11992b33d1319345a000bc7cef",
+  "graph": {
+    "viewport": {
+      "xmin": 0,
+      "ymin": 0,
+      "zmin": -3,
+      "xmax": 14,
+      "ymax": 14,
+      "zmax": 15
+    },
+    "worldRotation3D": [
+      -0.8904197018582022,
+      -0.45514036795558427,
+      0,
+      0.45514036795558427,
+      -0.8904197018582022,
+      0,
+      0,
+      0,
+      0.9999999999999943
+    ],
+    "axis3D": [
+      0,
+      0,
+      -0.9999999999999881
+    ],
+    "speed3D": 4.1887902047863905,
+    "perspectiveDistortion": 6.25,
+    "showPlane3D": false,
+    "squareAxes": false,
+    "product": "graphing-3d",
+    "threeDMode": true,
+    "__v12ViewportLatexStash": {
+      "xmin": "0",
+      "xmax": "14",
+      "ymin": "0",
+      "ymax": "14",
+      "zmin": "-3",
+      "zmax": "15"
+    }
+  },
+  "expressions": {
+    "list": [
+      {
+        "type": "expression",
+        "id": "1",
+        "color": "#c74440",
+        "latex": "Z=\\left[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,-2,0,0,0,0,0,0,0,0,0,0,0,0,14,0,0,0,0,-1,0,0,0,4,5,6,7,0,13,0,0,0,0,0,0,0,0,3,0,-1,8,-1,12,0,0,0,0,0,0,0,0,2,0,0,9,10,11,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,-1,0,0,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,-1,-1,0,0,0,0,0,0,0,-1,0,0,0,0,0,0\\right]"
+      },
+      {
+        "type": "expression",
+        "id": "14",
+        "color": "#388c46",
+        "latex": "\\left(\\operatorname{triangle}\\left(p_{os}+\\left(0,0,N\\right),p_{os}+\\left(1,0,0\\right),p_{os}+\\left(0,1,0\\right)\\right)\\right)\\operatorname{for}p_{os}=\\left(\\operatorname{mod}\\left(\\left[1...\\operatorname{count}\\left(Z\\right)\\right]-1,\\sqrt{\\operatorname{count}\\left(Z\\right)}\\right),\\operatorname{floor}\\left(\\frac{\\left[1...\\operatorname{count}\\left(Z\\right)\\right]-1}{\\sqrt{\\operatorname{count}\\left(Z\\right)}}\\right),Z\\right)"
+      },
+      {
+        "type": "expression",
+        "id": "16",
+        "color": "#388c30",
+        "latex": "\\left(\\operatorname{triangle}\\left(p_{os}+\\left(1,1,-N\\right),p_{os}+\\left(1,0,0\\right),p_{os}+\\left(0,1,0\\right)\\right)\\right)\\operatorname{for}p_{os}=\\left(\\operatorname{mod}\\left(\\left[1...\\operatorname{count}\\left(Z\\right)\\right]-1,\\sqrt{\\operatorname{count}\\left(Z\\right)}\\right),\\operatorname{floor}\\left(\\frac{\\left[1...\\operatorname{count}\\left(Z\\right)\\right]-1}{\\sqrt{\\operatorname{count}\\left(Z\\right)}}\\right),Z\\right)"
+      },
+      {
+        "type": "expression",
+        "id": "18",
+        "color": "#c74440",
+        "latex": "N=-0.5",
+        "slider": {
+          "hardMin": true,
+          "hardMax": true,
+          "min": "-0.5",
+          "max": "0.5",
+          "step": "0.25"
+        }
+      }
+    ]
+  },
+  "includeFunctionParametersInRandomSeed": true,
+  "doNotMigrate3dLineWidthZero": true,
+  "doNotMigrateMovablePointStyle": true,
+  "_calculatorType": "Calculator3D"
+}

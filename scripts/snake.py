@@ -1,6 +1,8 @@
 from __future__ import annotations
 from typing import Any
+import pyperclip as ppc
 import random
+import math
 import time
 
 
@@ -21,10 +23,28 @@ class int2:
     def __rsub__(self: int2, other: int2) -> int2:
         return other.__sub__(self)
 
+    def __eq__(self: int2, other: int2) -> bool:
+        return self.x == other.x and self.y == other.y
+
+    def __str__(self: int2) -> str:
+        return f"({self.x}, {self.y})"
+
+    def distance(self: int2, other: int2 | None = None) -> float:
+        if other is None:
+            other = int2(0, 0)
+        return math.sqrt(((self.x - other.x) ** 2) + ((self.y - other.y) ** 2))
+
+    def length(self: int2) -> float:
+        return self.distance()
+
+    def copy(self: int2) -> int2:
+        return int2(self.x, self.y)
+
 
 class Game:
     def __init__(self: Game, size: int) -> None:
         self.size: int = size
+        self.badApple()
         r"""
         1 -> inf:
         snake's current step in size
@@ -46,6 +66,10 @@ class Game:
         """
         self.createGame()
 
+    def badApple(self: Game) -> None:
+        self.maxApple: int = max(round(-10.2043 + (5.53669 * math.log(self.size))), 1)
+        self.maxApple *= 3
+
     def __str__(self: Game) -> str:
         r"""
         Snake Body:
@@ -61,10 +85,10 @@ class Game:
         Food:
         () or o'
         """
-        text: str = ""
+        text: str = f"Score: {self.length - 3}\n"
         for x in range(self.size):
             for y in range(self.size):
-                val: int = self[int2(x, y)]
+                val: int = self[int2(y, x)]
                 if val == 0:  # empty
                     text += ". "  # checkers?
                 elif val > 0:  # body
@@ -79,11 +103,20 @@ class Game:
                             text += "<)"
                     else:  # U or D
                         if self.dir.y == 1:
-                            text += r"/\\"
+                            text += r"\/"
                         else:
-                            text += r"\\/"
+                            text += "/\\"
                 else:  # other
                     text += "XX"
+            text += "\n"
+        return text
+
+    def __repr__(self: Game) -> str:
+        text: str = ""
+        for x in range(self.size):
+            for y in range(self.size):
+                val: int = self[int2(y, x)]
+                text += str(val).zfill(2) + " "
             text += "\n"
         return text
 
@@ -95,12 +128,14 @@ class Game:
         for x in range(self.size):
             for y in range(self.size):
                 highest: int = max(self[int2(x, y)], highest)
+        return highest
 
     def minVal(self: Game) -> int:
         lowest: int = (self.size**3) + 64
         for x in range(self.size):
             for y in range(self.size):
                 lowest: int = min(self[int2(x, y)], lowest)
+        return lowest
 
     def maxLoc(self: Game) -> int2:
         highest: int = self.maxVal()
@@ -139,6 +174,14 @@ class Game:
                     return int2(x, y)
         return None
 
+    def findAll(self: Game, key: int) -> list[int2]:
+        basket: list[int2] = []
+        for x in range(self.size):
+            for y in range(self.size):
+                if key == self[int2(x, y)]:
+                    basket.append(int2(x, y))
+        return basket
+
     def __contains__(self: Game, item) -> bool:
         for x in range(self.size):
             for y in range(self.size):
@@ -147,25 +190,64 @@ class Game:
         return False
 
     def __getitem__(self: Game, key: int2) -> int:
-        return self.board[key.x][key.y]
+        return self.board[key.x % self.size][key.y % self.size]
 
     def __setitem__(self: Game, key: int2, value: Any) -> None:
-        self.board[key.x][key.y] = value
+        self.board[key.x % self.size][key.y % self.size] = value
 
     def feed(self: Game) -> None:
         if -3 not in self:
             return
-        self[self.find(-3)] = 2
+        self[self.find(-3)] = -2
         self.length += 1
+        self.elivate()
+
+    def populate(self: Game) -> None:
+        basket: list[int2] = self.findAll(0)
+        while self.count(-1) < self.maxApple and len(basket) != 0:
+            idx: int = random.randint(len(basket))
+            self[basket.pop(idx)] = -1
+
+    def changeDir(self: Game, dir: int2) -> bool:
+        dir = int2(dir.x, -dir.y)
+        if (dir + self.dir) != int2(0, 0):
+            self.dir = dir
+            return True
+        return False
 
     def move(self: Game) -> None:
-        self.feed()
-        if -2 not in self:
-            # game over
-            self.createGame()
         head: int2 = self.find(-2)
         self[head] = self.length
-        self[head + self.dir] = -2
+        self[head + self.dir] -= 2
+
+    def winCondition(self: Game) -> bool | None:
+        fullBoard: dict[int, int] = self.countAll()
+        if fullBoard.get(-2, 0) == 0:
+            return False
+        if fullBoard.get(-1, 0) == 0 and fullBoard.get(0, 0) == 0:
+            return True
+        return None
+
+    def update(self: Game) -> None:
+        running: bool | None = self.winCondition()
+        if running is not None:
+            if running:
+                # winner!
+                self.createGame()
+            else:
+                # game over
+                self.createGame()
+        self.move()
+        self.feed()
+        self.relu()
+        self.populate()
+
+    def elivate(self: Game) -> None:
+        for x in range(self.size):
+            for y in range(self.size):
+                if self[int2(x, y)] < 0:
+                    continue
+                self[int2(x, y)] = self[int2(x, y)] + 1
 
     def relu(self: Game) -> None:
         for x in range(self.size):
@@ -192,10 +274,104 @@ class Game:
         self.createFood()
         self.dir: int2 = int2(1, 0)
 
+    def flatten(self: Game) -> list[int]:
+        arr: list[int] = []
+        for y in range(self.size):
+            for x in range(self.size):
+                arr.append(self[int2(x, y)])
+        return arr
+
+    def clip(self: Game) -> None:
+        if self.size > 100:
+            raise ValueError("Game Board Too Large")
+        text: str = r"""{
+  "version": 11,
+  "randomSeed": "01b8ea11992b33d1319345a000bc7cef",
+  "userLockedViewport": true,
+  "graph": {
+    "viewport": {
+      "xmin": 0,
+      "ymin": 0,
+      "zmin": -3,
+      "xmax": SIZE,
+      "ymax": SIZE,
+      "zmax": UPPER
+    },
+    "perspectiveDistortion": 6.25,
+    "showPlane3D": false,
+    "squareAxes": false,
+    "product": "graphing-3d",
+    "threeDMode": true,
+    "__v12ViewportLatexStash": {
+      "xmin": "0",
+      "xmax": "SIZE",
+      "ymin": "0",
+      "ymax": "SIZE",
+      "zmin": "-3",
+      "zmax": "UPPER"
+    }
+  },
+  "expressions": {
+    "list": [
+      {
+        "type": "expression",
+        "id": "1",
+        "color": "#c74440",
+        "latex": "Z=\\left[LIST\\right]"
+      },
+      {
+        "type": "expression",
+        "id": "14",
+        "color": "#388c46",
+        "latex": "\\left(\\operatorname{triangle}\\left(p_{os}+\\left(0,0,N\\right),p_{os}+\\left(1,0,0\\right),p_{os}+\\left(0,1,0\\right)\\right)\\right)\\operatorname{for}p_{os}=\\left(\\operatorname{mod}\\left(\\left[1...\\operatorname{count}\\left(Z\\right)\\right]-1,\\sqrt{\\operatorname{count}\\left(Z\\right)}\\right),\\operatorname{floor}\\left(\\frac{\\left[1...\\operatorname{count}\\left(Z\\right)\\right]-1}{\\sqrt{\\operatorname{count}\\left(Z\\right)}}\\right),Z\\right)"
+      },
+      {
+        "type": "expression",
+        "id": "16",
+        "color": "#388c30",
+        "latex": "\\left(\\operatorname{triangle}\\left(p_{os}+\\left(1,1,-N\\right),p_{os}+\\left(1,0,0\\right),p_{os}+\\left(0,1,0\\right)\\right)\\right)\\operatorname{for}p_{os}=\\left(\\operatorname{mod}\\left(\\left[1...\\operatorname{count}\\left(Z\\right)\\right]-1,\\sqrt{\\operatorname{count}\\left(Z\\right)}\\right),\\operatorname{floor}\\left(\\frac{\\left[1...\\operatorname{count}\\left(Z\\right)\\right]-1}{\\sqrt{\\operatorname{count}\\left(Z\\right)}}\\right),Z\\right)"
+      },
+      {
+        "type": "expression",
+        "id": "18",
+        "color": "#c74440",
+        "latex": "N=0",
+        "slider": {
+          "hardMin": true,
+          "hardMax": true,
+          "min": "-0.5",
+          "max": "0.5",
+          "step": "0.25"
+        }
+      }
+    ]
+  },
+  "includeFunctionParametersInRandomSeed": true,
+  "doNotMigrate3dLineWidthZero": true,
+  "doNotMigrateMovablePointStyle": true
+}"""
+        text = text.replace("SIZE", str(self.size))
+        text = text.replace("UPPER", str(self.maxVal()))
+        text = text.replace("LIST", ",".join(map(str, self.flatten())))
+        ppc.copy(text)
+
 
 def main() -> None:
-    snake: Game = Game(8)
-    snake.feed()
+    snake: Game = Game(14)
+    dirMap: dict[str, int2] = {
+        "w": int2(0, 1),
+        "a": int2(-1, 0),
+        "s": int2(0, -1),
+        "d": int2(1, 0),
+    }
+    while True:
+        userInput: str = input(str(snake) + "\nDir: ").lower()
+        if userInput == "e":
+            print(snake.__repr__())
+            continue
+        snake.changeDir(dirMap.get(userInput, snake.dir))
+        snake.update()
+        snake.clip()
 
 
 if __name__ == "__main__":

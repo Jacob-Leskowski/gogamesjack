@@ -1,0 +1,68 @@
+{
+  "version": 11,
+  "randomSeed": "01b8ea11992b33d1319345a000bc7cef",
+  "graph": {
+    "viewport": {
+      "xmin": 0,
+      "ymin": 0,
+      "zmin": -16.12262805684941,
+      "xmax": 27.090839527195104,
+      "ymax": 27.090839527195104,
+      "zmax": 17.74092135214448
+    },
+    "worldRotation3D": [
+      -0.6121999393115917,
+      -0.4263393848978651,
+      -0.6659173846595797,
+      0.28854249460971526,
+      -0.9045632807520854,
+      0.31386063773511436,
+      -0.7361755654131327,
+      8.227142038642452e-14,
+      0.6767906152487015
+    ],
+    "axis3D": [
+      0.42633938490385553,
+      0.904563280764339,
+      1.3166328343749187e-13
+    ],
+    "perspectiveDistortion": 6.25,
+    "squareAxes": false,
+    "product": "graphing-3d",
+    "threeDMode": true,
+    "__v12ViewportLatexStash": {
+      "xmin": "0",
+      "xmax": "27.090839527195104",
+      "ymin": "0",
+      "ymax": "27.090839527195104",
+      "zmin": "-16.12262805684941",
+      "zmax": "17.74092135214448"
+    }
+  },
+  "expressions": {
+    "list": [
+      {
+        "type": "expression",
+        "id": "1",
+        "color": "#c74440",
+        "latex": "Z=\\left[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,0,0,0,0,0,0,3,0,9,10,-2,-1,0,0,4,0,8,0,0,0,0,0,5,6,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0\\right]"
+      },
+      {
+        "type": "expression",
+        "id": "13",
+        "color": "#388c46",
+        "latex": "\\left(\\operatorname{triangle}\\left(p_{os},p_{os}+\\left(1,0,0\\right),p_{os}+\\left(0,1,0\\right)\\right)\\right)\\operatorname{for}p_{os}=\\left(\\operatorname{mod}\\left(\\left[1...\\operatorname{count}\\left(Z\\right)\\right]-1,\\sqrt{\\operatorname{count}\\left(Z\\right)}\\right),\\operatorname{floor}\\left(\\frac{\\left[1...\\operatorname{count}\\left(Z\\right)\\right]-1}{\\sqrt{\\operatorname{count}\\left(Z\\right)}}\\right),Z\\right)"
+      },
+      {
+        "type": "expression",
+        "id": "15",
+        "color": "#388c46",
+        "latex": "\\left(\\operatorname{triangle}\\left(p_{os}+\\left(1,1,0\\right),p_{os}+\\left(1,0,0\\right),p_{os}+\\left(0,1,0\\right)\\right)\\right)\\operatorname{for}p_{os}=\\left(\\operatorname{mod}\\left(\\left[1...\\operatorname{count}\\left(Z\\right)\\right]-1,\\sqrt{\\operatorname{count}\\left(Z\\right)}\\right),\\operatorname{floor}\\left(\\frac{\\left[1...\\operatorname{count}\\left(Z\\right)\\right]-1}{\\sqrt{\\operatorname{count}\\left(Z\\right)}}\\right),Z\\right)"
+      }
+    ]
+  },
+  "includeFunctionParametersInRandomSeed": true,
+  "doNotMigrate3dLineWidthZero": true,
+  "doNotMigrateMovablePointStyle": true,
+  "_calculatorType": "Calculator3D"
+}
