@@ -1,6 +1,3 @@
-const { TriangleBlurShader } = require("three/examples/jsm/Addons.js");
-
-
 class int2 {
     constructor(x, y) {
         this.x = Math.trunc(x);
@@ -44,21 +41,21 @@ function randint(min, max) {
 
 class Game {
     constructor(size) {
-        // TODO
-        // Make this.size an int2 instead of an int
         this.size = size;
+        this.badApple();
         this.createGame();
     }
 
     badApple() {
-        this.maxApple = Math.max(Math.round(-10.2043 + (5.53669 * Math.log(this.size))), 1);
+        const boardScale = Math.sqrt(this.size.y * this.size.x);
+        this.maxApple = Math.max(Math.round(-10.2043 + (5.53669 * Math.log(boardScale))), 1);
         // this.maxApple *= 3;
     }
 
     toString() {
         let text = `Score: ${this.length - 3}\n`;
-        for (var y = 0; x < this.size; x++) {
-            for (var x = 0; y < this.size; y++) {
+        for (let y = 0; y < this.size.y; y++) {
+            for (let x = 0; x < this.size.x; x++) {
                 const val = this.get(new int2(x, y))
                 if (val == 0) { // empty 
                     text += ". ";
@@ -74,7 +71,7 @@ class Game {
                             text += "<)"; // L
                         }
                     } else { // U || D
-                        if (self.dir.y == 1) {
+                        if (this.dir.y == 1) {
                             text += "\/";
                         }
                     }
@@ -89,8 +86,8 @@ class Game {
 
     debug() {
         let text = "";
-        for (var y = 0; x < this.size; x++) {
-            for (var x = 0; y < this.size; y++) {
+        for (let y = 0; y < this.size.y; y++) {
+            for (let x = 0; x < this.size.x; x++) {
                 text += String(this.get(new int2(x, y))).padStart(2, "0");
             }
             text += "\n";
@@ -99,9 +96,9 @@ class Game {
     }
 
     maxVal() {
-        let highest = -(this.size ** 3) - 64
-        for (var y = 0; x < this.size; x++) {
-            for (var x = 0; y < this.size; y++) {
+        let highest = -(this.size.y * this.size.x) - 64
+        for (let y = 0; y < this.size.y; y++) {
+            for (let x = 0; x < this.size.x; x++) {
                 highest = Math.max(this.get(new int2(x, y)), highest);
             }
         }
@@ -109,9 +106,9 @@ class Game {
     }
 
     minVal() {
-        let lowest = (this.size ** 3) + 64
-        for (var y = 0; x < this.size; x++) {
-            for (var x = 0; y < this.size; y++) {
+        let lowest = (this.size.y * this.size.x) + 64
+        for (let y = 0; y < this.size.y; y++) {
+            for (let x = 0; x < this.size.x; x++) {
                 lowest = Math.min(this.get(new int2(x, y)), lowest);
             }
         }
@@ -120,8 +117,8 @@ class Game {
 
     maxLoc() {
         let highest = this.maxVal();
-        for (var y = 0; x < this.size; x++) {
-            for (var x = 0; y < this.size; y++) {
+        for (let y = 0; y < this.size.y; y++) {
+            for (let x = 0; x < this.size.x; x++) {
                 if (this.get(new int2(x, y)) == highest) {
                     return new int2(x, y);
                 }
@@ -131,8 +128,8 @@ class Game {
 
     minLoc() {
         let lowest = this.minVal();
-        for (var y = 0; x < this.size; x++) {
-            for (var x = 0; y < this.size; y++) {
+        for (let y = 0; y < this.size.y; y++) {
+            for (let x = 0; x < this.size.x; x++) {
                 if (this.get(new int2(x, y)) == lowest) {
                     return new int2(x, y);
                 }
@@ -142,9 +139,9 @@ class Game {
 
     countAll() {
         let nums = {};
-        for (var y = 0; x < this.size; x++) {
-            for (var x = 0; y < this.size; y++) {
-                let val = this.get(int2(x, y));
+        for (let y = 0; y < this.size.y; y++) {
+            for (let x = 0; x < this.size.x; x++) {
+                let val = this.get(new int2(x, y));
                 if (Object.hasOwn(nums, val)) {
                     nums[val]++;
                 } else {
@@ -152,22 +149,24 @@ class Game {
                 }
             }
         }
+        return nums;
     }
 
     count(item) {
         let matches = 0;
-        for (var y = 0; x < this.size; x++) {
-            for (var x = 0; y < this.size; y++) {
+        for (let y = 0; y < this.size.y; y++) {
+            for (let x = 0; x < this.size.x; x++) {
                 if (item == this.get(new int2(x, y))) {
                     matches++;
                 }
             }
         }
+        return matches;
     }
 
     find(key) {
-        for (var y = 0; x < this.size; x++) {
-            for (var x = 0; y < this.size; y++) {
+        for (let y = 0; y < this.size.y; y++) {
+            for (let x = 0; x < this.size.x; x++) {
                 if (this.get(new int2(x, y)) == key) {
                     return new int2(x, y);
                 }
@@ -178,8 +177,8 @@ class Game {
 
     findAll(key) {
         let basket = [];
-        for (var y = 0; x < this.size; x++) {
-            for (var x = 0; y < this.size; y++) {
+        for (let y = 0; y < this.size.y; y++) {
+            for (let x = 0; x < this.size.x; x++) {
                 if (this.get(new int2(x, y)) == key) {
                     basket.push(new int2(x, y));
                 }
@@ -189,9 +188,9 @@ class Game {
     }
 
     contains(item) {
-        for (var y = 0; x < this.size; x++) {
-            for (var x = 0; y < this.size; y++) {
-                if (this.get(new int2(x, y) == item)) {
+        for (let y = 0; y < this.size.y; y++) {
+            for (let x = 0; x < this.size.x; x++) {
+                if (this.get(new int2(x, y)) == item) {
                     return true;
                 }
             }
@@ -200,11 +199,15 @@ class Game {
     }
 
     get(key) {
-        return self.board[key.x % self.size][key.y % self.size];
+        const row = ((key.y % this.size.y) + this.size.y) % this.size.y;
+        const col = ((key.x % this.size.x) + this.size.x) % this.size.x;
+        return this.board[row][col];
     }
 
     set(key, value) {
-        self.board[key.x % self.size][key.y % self.size] - value;
+        const row = ((key.y % this.size.y) + this.size.y) % this.size.y;
+        const col = ((key.x % this.size.x) + this.size.x) % this.size.x;
+        this.board[row][col] = value;
     }
 
     feed() {
@@ -218,13 +221,14 @@ class Game {
 
     populate() {
         let basket = this.findAll(0);
-        while ((this.count(-1) < this.maxApple) && (basket.length != 0)) {
-            this.set(basket.pop(randint(0, len(basket) - 1)), -1);
+        while (this.count(-1) < this.maxApple && basket.length !== 0) {
+            const index = randint(0, basket.length - 1);
+            this.set(basket.splice(index, 1)[0], -1);
         }
     }
 
     changeDir(dir) {
-        let newDir = int2(dir.x, -dir.y);
+        let newDir = new int2(dir.x, -dir.y);
         if (newDir.add(this.dir).eq(new int2(0, 0))) {
             return false;
         }
@@ -234,7 +238,7 @@ class Game {
 
     move() {
         const head = this.find(-2);
-        this.set(head, self.length);
+        this.set(head, this.length);
         this.set(head.add(this.dir), this.get(head.add(this.dir)) - 2);
     }
 
@@ -253,10 +257,11 @@ class Game {
         const running = this.winCondition();
         if (running !== null) {
             if (running) {
-                console.log("Winner!")
+                console.log("Winner!");
             } else {
                 console.log("Loser");
             }
+            this.createGame();
         }
     }
 
@@ -269,8 +274,8 @@ class Game {
     }
 
     elivate() {
-        for (var y = 0; x < this.size; x++) {
-            for (var x = 0; y < this.size; y++) {
+        for (let y = 0; y < this.size.y; y++) {
+            for (let x = 0; x < this.size.x; x++) {
                 let loc = new int2(x, y)
                 if (this.get(loc) >= 0) {
                     this.set(loc, this.get(loc) + 1);
@@ -280,11 +285,11 @@ class Game {
     }
 
     relu() {
-        for (var y = 0; x < this.size; x++) {
-            for (var x = 0; y < this.size; y++) {
+        for (let y = 0; y < this.size.y; y++) {
+            for (let x = 0; x < this.size.x; x++) {
                 let loc = new int2(x, y);
                 if (this.get(loc) >= 0) {
-                    this.set(loc, Math.max(this.get(loc), 0));
+                    this.set(loc, Math.max(this.get(loc) - 1, 0));
                 }
 
             }
@@ -293,19 +298,19 @@ class Game {
 
     createSnake() {
         this.length = 3;
-        this.set(new int2(self.size / 3, self.size / 2), -2);
+        this.set(new int2(this.size.x / 3, this.size.y / 2), -2);
     }
 
     createFood() {
-        this.set(new int2(2 * (self.size / 3), self.size / 2), -1);
+        this.set(new int2(2 * (this.size.x / 3), this.size.y / 2), -1);
         this.populate();
     }
 
     createBoard() {
         this.board = [];
-        for (var y = 0; x < this.size; x++) {
+        for (let y = 0; y < this.size.y; y++) {
             let row = [];
-            for (var x = 0; y < this.size; y++) {
+            for (let x = 0; x < this.size.x; x++) {
                 row.push(0);
             }
             this.board.push(row);
@@ -321,30 +326,150 @@ class Game {
 }
 
 /*
-for (var y = 0; x < this.size; x++) {
-    for (var x = 0; y < this.size; y++) {
+for (var y = 0; y < rows; y++) {
+    for (var x = 0; x < cols; x++) {
     }
 }
 */
 
 function radiusCircle(val, time, length) {
-    // this is for when you make the grid of circles
-    const upper = 0.9;
-    const padding = 0.4;
     if (val <= 0) {
-        const lower = 0.1;
-        if (val == 0) { // ground
-            return lower;
-        } else if (val == -1) { // food
-            const oso = 8;
-            const diff = upper - lower - (2 * padding);
-            const t = Math.abs((2 * ((time % oso) / oso)) - 1);
-            return diff * ((6 * (t ** 5)) + (15 * (t ** 4)) + (10 * (t ** 3)));
+        if (val == 0) {
+            return 0.14;
+        } else if (val == -1) {
+            const phase = (time % 1200) / 1200;
+            const pulse = (1 + Math.sin(phase * Math.PI * 2)) / 2;
+            return 0.42 + (0.18 * pulse);
         }
-        // head
-        const head = 1;
-        return head;
+        return 0.85;
     }
-    // snake body
-    return (val * ((1 - upper) / length)) + upper - padding;
+    const taper = Math.min(val, length) / length;
+    return 0.3 + (0.5 * taper);
 }
+
+function getRadius(val, time, length) {
+    return 0.9 * radiusCircle(val, time, length);
+}
+
+function renderGame(game, time, canvas, ctx) {
+    // get canvas size
+    const width = canvas.width;
+    const height = canvas.height;
+
+    // get scale factor
+    const scalar = Math.max(1, Math.floor(Math.min(width / game.size.x, height / game.size.y)));
+
+    // pixels per cell
+    const baseRadius = scalar * 0.5;
+
+    // offset to the top left of the grid to put it in the center of the canvas
+    const offsetX = (width - (game.size.x * scalar)) / 2;
+    const offsetY = (height - (game.size.y * scalar)) / 2;
+
+    ctx.clearRect(0, 0, width, height);
+    // draw the grid of circles
+    for (let y = 0; y < game.size.y; y++) {
+        for (let x = 0; x < game.size.x; x++) {
+            const val = game.get(new int2(x, y));
+            const radius = getRadius(val, time, game.length);
+            const centerX = offsetX + (x * scalar) + (scalar / 2);
+            const centerY = offsetY + (y * scalar) + (scalar / 2);
+
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius * baseRadius, 0, Math.PI * 2);
+            if (val == -1) { // food
+                ctx.fillStyle = "red";
+            } else if (val == -2) { // head
+                ctx.fillStyle = "green";
+            } else if (val > 0) { // body
+                ctx.fillStyle = "lime";
+            } else { // empty
+                ctx.fillStyle = "#808080";
+            }
+            ctx.fillStyle = "#808080";
+            ctx.fill();
+        }
+    }
+}
+
+// arrow key & wasd key event listener
+document.addEventListener("keydown", (event) => {
+    const key = event.key.toLowerCase();
+    let direction = null;
+    if (key == "arrowup" || key == "w") {
+        direction = new int2(0, 1);
+    } else if (key == "arrowdown" || key == "s") {
+        direction = new int2(0, -1);
+    } else if (key == "arrowleft" || key == "a") {
+        direction = new int2(-1, 0);
+    } else if (key == "arrowright" || key == "d") {
+        direction = new int2(1, 0);
+    }
+    if (direction !== null) {
+        event.preventDefault();
+        game.changeDir(direction);
+    }
+});
+
+// create game
+const game = new Game(new int2(20, 20));
+
+// get canvas and context
+const canvas = document.getElementById("snakeCanvas");
+if (!(canvas instanceof HTMLCanvasElement)) {
+    throw new Error("Snake canvas #snakeCanvas was not found.");
+}
+const ctx = canvas.getContext("2d");
+if (ctx === null) {
+    throw new Error("A 2D context could not be created for the Snake canvas.");
+}
+
+function resizeCanvas() {
+    const container = canvasContainer;
+    const containerStyle = window.getComputedStyle(container);
+    const horizontalPadding = parseFloat(containerStyle.paddingLeft) + parseFloat(containerStyle.paddingRight);
+    const availableWidth = container.clientWidth - horizontalPadding;
+    const canvasTop = Math.max(0, canvas.getBoundingClientRect().top);
+    const availableHeight = Math.max(1, window.innerHeight - canvasTop - 16);
+    const size = Math.max(1, Math.floor(Math.min(availableWidth, availableHeight)));
+    canvas.style.width = `${size}px`;
+    canvas.style.height = `${size}px`;
+
+    const pixelSize = Math.round(size * window.devicePixelRatio);
+    if (pixelSize > 0 && (canvas.width !== pixelSize || canvas.height !== pixelSize)) {
+        canvas.width = pixelSize;
+        canvas.height = pixelSize;
+    }
+}
+
+const canvasContainer = canvas.parentElement;
+if (canvasContainer === null) {
+    throw new Error("Snake canvas must be inside a content container.");
+}
+const canvasResizeObserver = new ResizeObserver(resizeCanvas);
+canvasResizeObserver.observe(canvas);
+canvasResizeObserver.observe(canvasContainer);
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+// game loop
+let lastTime = 0;
+let elapsed = 0;
+function gameLoop(time) {
+    elapsed += time - lastTime;
+    lastTime = time;
+
+    // update game every 200ms
+    if (elapsed >= 200) {
+        game.update();
+        elapsed %= 200;
+    }
+
+    // render game
+    renderGame(game, time, canvas, ctx);
+
+    requestAnimationFrame(gameLoop);
+}
+
+// start game loop
+requestAnimationFrame(gameLoop);

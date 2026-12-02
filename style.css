@@ -303,6 +303,12 @@ nav a {
     text-indent: 2.5em;
 }
 
+#snakeCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
 #naviCanvas {
     position: fixed;
     top: 0;
