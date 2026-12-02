@@ -10,3 +10,6 @@ saveFolders.txt
 website.json
 build.py
 clear.py
+requirements.txt
+runtime.txt
+.python-version

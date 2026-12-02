@@ -1,6 +1,6 @@
 from __future__ import annotations
 from typing import Any
-import pyperclip as ppc
+lazy import pyperclip as ppc
 import random
 import math
 import time
@@ -86,9 +86,9 @@ class Game:
         () or o'
         """
         text: str = f"Score: {self.length - 3}\n"
-        for x in range(self.size):
-            for y in range(self.size):
-                val: int = self[int2(y, x)]
+        for y in range(self.size):
+            for x in range(self.size):
+                val: int = self[int2(x, y)]
                 if val == 0:  # empty
                     text += ". "  # checkers?
                 elif val > 0:  # body
@@ -113,9 +113,9 @@ class Game:
 
     def __repr__(self: Game) -> str:
         text: str = ""
-        for x in range(self.size):
-            for y in range(self.size):
-                val: int = self[int2(y, x)]
+        for y in range(self.size):
+            for x in range(self.size):
+                val: int = self[int2(x, y)]
                 text += str(val).zfill(2) + " "
             text += "\n"
         return text
@@ -205,15 +205,15 @@ class Game:
     def populate(self: Game) -> None:
         basket: list[int2] = self.findAll(0)
         while self.count(-1) < self.maxApple and len(basket) != 0:
-            idx: int = random.randint(len(basket))
+            idx: int = random.randint(0, len(basket) - 1)
             self[basket.pop(idx)] = -1
 
     def changeDir(self: Game, dir: int2) -> bool:
         dir = int2(dir.x, -dir.y)
-        if (dir + self.dir) != int2(0, 0):
-            self.dir = dir
-            return True
-        return False
+        if (dir + self.dir) == int2(0, 0):
+            return False
+        self.dir = dir
+        return True
 
     def move(self: Game) -> None:
         head: int2 = self.find(-2)
@@ -229,6 +229,10 @@ class Game:
         return None
 
     def update(self: Game) -> None:
+        self.move()
+        self.feed()
+        self.relu()
+        self.populate()
         running: bool | None = self.winCondition()
         if running is not None:
             if running:
@@ -237,24 +241,18 @@ class Game:
             else:
                 # game over
                 self.createGame()
-        self.move()
-        self.feed()
-        self.relu()
-        self.populate()
 
     def elivate(self: Game) -> None:
         for x in range(self.size):
             for y in range(self.size):
-                if self[int2(x, y)] < 0:
-                    continue
-                self[int2(x, y)] = self[int2(x, y)] + 1
+                if self[int2(x, y)] >= 0:
+                    self[int2(x, y)] = self[int2(x, y)] + 1
 
     def relu(self: Game) -> None:
         for x in range(self.size):
             for y in range(self.size):
-                if self[int2(x, y)] < 0:
-                    continue
-                self[int2(x, y)] = max(self[int2(x, y)] - 1, 0)
+                if self[int2(x, y)] >= 0:
+                    self[int2(x, y)] = max(self[int2(x, y)] - 1, 0)
 
     def createSnake(self: Game) -> None:
         self.length: int = 3
@@ -262,6 +260,7 @@ class Game:
 
     def createFood(self: Game) -> None:
         self[int2(2 * (self.size / 3), self.size / 2)] = -1
+        self.populate()
 
     def createBoard(self: Game) -> None:
         self.board: list[list[int]] = [
@@ -275,7 +274,7 @@ class Game:
         self.dir: int2 = int2(1, 0)
 
     def flatten(self: Game) -> list[int]:
-        arr: list[int] = []
+        arr: list[int] = [*item for item in self.board]
         for y in range(self.size):
             for x in range(self.size):
                 arr.append(self[int2(x, y)])
@@ -371,7 +370,7 @@ def main() -> None:
             continue
         snake.changeDir(dirMap.get(userInput, snake.dir))
         snake.update()
-        snake.clip()
+        # snake.clip()
 
 
 if __name__ == "__main__":
