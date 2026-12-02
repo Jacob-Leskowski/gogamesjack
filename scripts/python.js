@@ -44,6 +44,8 @@ function randint(min, max) {
 
 class Game {
     constructor(size) {
+        // TODO
+        // Make this.size an int2 instead of an int
         this.size = size;
         this.createGame();
     }
@@ -326,6 +328,7 @@ for (var y = 0; x < this.size; x++) {
 */
 
 function radiusCircle(val, time, length) {
+    // this is for when you make the grid of circles
     const upper = 0.9;
     const padding = 0.4;
     if (val <= 0) {
