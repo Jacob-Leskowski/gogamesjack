@@ -33,10 +33,59 @@ class int2 {
     }
 }
 
+// add by color, mult by int
+
+class Color {
+    constructor(r, g, b, a = 255) {
+        this.r = Math.min(Math.max(Math.round(r), 0), 255);
+        this.g = Math.min(Math.max(Math.round(g), 0), 255);
+        this.b = Math.min(Math.max(Math.round(b), 0), 255);
+        this.a = Math.min(Math.max(Math.round(a), 0), 255);
+    }
+
+    add(other) {
+        return new Color(this.r + other.r, this.g + other.g, this.b + other.b, this.a + other.a);
+    }
+
+    multi(other) {
+        return new Color(this.r * other, this.g * other, this.b + other, this.a);
+    }
+
+    eq(other) {
+        return this.r == other.r && this.g == other.g && this.b == other.b && this.a == other.a;
+    }
+
+    toString() {
+        const hexR = (255 - this.r).toString(16).padStart(2, '0');
+        const hexG = (255 - this.g).toString(16).padStart(2, '0');
+        const hexB = (255 - this.b).toString(16).padStart(2, '0');
+        if (this.a === 255) {
+            return `#${hexR}${hexG}${hexB}`;
+        }
+        const hexA = (this.a).toString(16).padStart(2, '0');
+        return `#${hexR}${hexG}${hexB}${hexA}`;
+    }
+
+    copy() {
+        return new Color(this.r, this.g, this.b, this.a);
+    }
+}
+
 function randint(min, max) {
     min = Math.ceil(min);
     max = Math.floor(max);
     return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function printboard(board) {
+    let text = "";
+    for (let y = 0; y < board.length; y++) {
+        for (let x = 0; x < board[y].length; x++) {
+            text += String(board[y][x]).padStart(2, "0") + " ";
+        }
+        text += "\n";
+    }
+    console.log(text);
 }
 
 class Game {
@@ -44,6 +93,28 @@ class Game {
         this.size = size;
         this.badApple();
         this.createGame();
+        this.elapsed = 0;
+        this.lastTime = 0;
+        this.speed = 200;
+    }
+
+    updateTime(time) {
+        this.elapsed += time - this.lastTime;
+        this.lastTime = time;
+        updateRequest();
+    }
+
+    forceUpdate(time) {
+        this.update();
+        this.elapsed = 0;
+        this.lastTime = time;
+    }
+
+    updateRequest(time) {
+        if (this.elapsed >= this.speed) {
+            this.update();
+            this.elapsed %= this.speed;
+        }
     }
 
     badApple() {
@@ -325,19 +396,12 @@ class Game {
     }
 }
 
-/*
-for (var y = 0; y < rows; y++) {
-    for (var x = 0; x < cols; x++) {
-    }
-}
-*/
-
-function radiusCircle(val, time, length) {
+function radiusCircle(val, time, length, phaseShift) {
     if (val <= 0) {
         if (val == 0) {
             return 0.14;
         } else if (val == -1) {
-            const phase = (time % 1200) / 1200;
+            const phase = ((time - phaseShift) % 1200) / 1200;
             const pulse = (1 + Math.sin(phase * Math.PI * 2)) / 2;
             return 0.42 + (0.18 * pulse);
         }
@@ -347,11 +411,11 @@ function radiusCircle(val, time, length) {
     return 0.3 + (0.5 * taper);
 }
 
-function getRadius(val, time, length) {
-    return 0.9 * radiusCircle(val, time, length);
+function getRadius(val, time, length, phaseShift) {
+    return 0.9 * radiusCircle(val, time, length, phaseShift);
 }
 
-function renderGame(game, time, canvas, ctx) {
+function renderGame(game, time, canvas, ctx, offsets, prevState) {
     // get canvas size
     const width = canvas.width;
     const height = canvas.height;
@@ -366,30 +430,49 @@ function renderGame(game, time, canvas, ctx) {
     const offsetX = (width - (game.size.x * scalar)) / 2;
     const offsetY = (height - (game.size.y * scalar)) / 2;
 
+    // prev states
+    let prevRadiuses = prevState[0];
+    let prevColors = prevState[1];
+
     ctx.clearRect(0, 0, width, height);
-    // draw the grid of circles
     for (let y = 0; y < game.size.y; y++) {
         for (let x = 0; x < game.size.x; x++) {
             const val = game.get(new int2(x, y));
-            const radius = getRadius(val, time, game.length);
+            const phaseShift = offsets[y][x];
             const centerX = offsetX + (x * scalar) + (scalar / 2);
             const centerY = offsetY + (y * scalar) + (scalar / 2);
 
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, radius * baseRadius, 0, Math.PI * 2);
+            // weights
+            const bias = 0.8;
+
+            // radius calc
+            const targetRad = getRadius(val, time, game.length, phaseShift);
+            const prevRad = prevRadiuses[x][y];
+            prevRadiuses[x][y] = ((1 - bias) * targetRad) + (bias * prevRad)
+
+            // color calc
+            let targetColor;
             if (val == -1) { // food
-                ctx.fillStyle = "red";
+                targetColor = new Color(255, 0, 0);
             } else if (val == -2) { // head
-                ctx.fillStyle = "green";
+                targetColor = new Color(0, 128, 0);
             } else if (val > 0) { // body
-                ctx.fillStyle = "lime";
+                targetColor = new Color(0, 255, 0);
             } else { // empty
-                ctx.fillStyle = "#808080";
+                targetColor = new Color(128, 128, 128);
             }
-            ctx.fillStyle = "#808080";
+            const prevRGB = prevColors[x][y];
+            prevColors[x][y] = targetColor.multi(1 - bias).add(prevRGB.multi(bias))
+            ctx.fillStyle = prevColors[x][y].toString();
+
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, prevRadiuses[x][y] * baseRadius, 0, Math.PI * 2);
+
+            //ctx.fillStyle = "#808080";
             ctx.fill();
         }
     }
+    return [prevRadiuses, prevColors];
 }
 
 // arrow key & wasd key event listener
@@ -453,6 +536,40 @@ window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 
 // game loop
+let ranOff = [];
+for (let y = 0; y < game.size.y; y++) {
+    let ranOffRow = [];
+    for (let x = 0; x < game.size.x; x++) {
+        ranOffRow.push(randint(0, 1200));
+    }
+    ranOff.push(ranOffRow);
+}
+
+const smallest = getRadius(0, 0, 1, 0);
+let prevRad = [];
+for (let y = 0; y < game.size.y; y++) {
+    let prevRow = [];
+    for (let x = 0; x < game.size.x; x++) {
+        prevRow.push(smallest);
+    }
+    prevRad.push(prevRow);
+}
+
+const baseColor = new Color(128, 128, 128);
+let prevRGB = [];
+for (let y = 0; y < game.size.y; y++) {
+    let rowGB = [];
+    for (let x = 0; x < game.size.x; x++) {
+        rowGB.push(baseColor);
+    }
+    prevRGB.push(rowGB);
+}
+
+let prevState = [prevRad, prevRGB];
+
+
+// TODO change to use game's updateTime functions
+
 let lastTime = 0;
 let elapsed = 0;
 function gameLoop(time) {
@@ -466,7 +583,7 @@ function gameLoop(time) {
     }
 
     // render game
-    renderGame(game, time, canvas, ctx);
+    prevState = renderGame(game, time, canvas, ctx, ranOff, prevState);
 
     requestAnimationFrame(gameLoop);
 }
