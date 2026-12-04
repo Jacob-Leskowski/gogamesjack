@@ -89,29 +89,45 @@ function printboard(board) {
 }
 
 class Game {
-    constructor(size) {
+    constructor(size, length = 3) {
         this.size = size;
+        this.length = length;
         this.badApple();
         this.createGame();
         this.elapsed = 0;
         this.lastTime = 0;
-        this.speed = 200;
+        this.speed = 220;
+        this.lastForced = false;
     }
 
     updateTime(time) {
         this.elapsed += time - this.lastTime;
         this.lastTime = time;
-        updateRequest();
+        this.updateRequest();
     }
 
     forceUpdate(time) {
-        this.update();
+        if (this.elapsed < 50 && !this.lastForced) {
+            const head = this.find(-2);
+            const oldHead = this.maxLoc();
+            const newHead = oldHead.add(this.dir);
+            this.set(head, 0);
+            this.set(newHead, this.get(newHead) - 2);
+            if (this.get(newHead) == -3) {
+                this.set(newHead, -2)
+                this.length++;
+            }
+        } else {
+            this.update();
+        }
+        this.lastForced = true;
         this.elapsed = 0;
         this.lastTime = time;
     }
 
-    updateRequest(time) {
+    updateRequest() {
         if (this.elapsed >= this.speed) {
+            this.lastForced = false;
             this.update();
             this.elapsed %= this.speed;
         }
@@ -337,11 +353,11 @@ class Game {
     }
 
     update() {
+        this.finishGame();
         this.move();
         this.feed();
         this.relu();
         this.populate();
-        this.finishGame();
     }
 
     elivate() {
@@ -368,7 +384,6 @@ class Game {
     }
 
     createSnake() {
-        this.length = 3;
         this.set(new int2(this.size.x / 3, this.size.y / 2), -2);
     }
 
@@ -492,6 +507,7 @@ document.addEventListener("keydown", (event) => {
     if (direction !== null) {
         event.preventDefault();
         game.changeDir(direction);
+        game.forceUpdate(performance.now());
     }
 });
 
@@ -527,9 +543,6 @@ function resizeCanvas() {
 }
 
 const canvasContainer = canvas.parentElement;
-if (canvasContainer === null) {
-    throw new Error("Snake canvas must be inside a content container.");
-}
 const canvasResizeObserver = new ResizeObserver(resizeCanvas);
 canvasResizeObserver.observe(canvas);
 canvasResizeObserver.observe(canvasContainer);
@@ -568,25 +581,16 @@ for (let y = 0; y < game.size.y; y++) {
 
 let prevState = [prevRad, prevRGB];
 
+const scoreboard = document.getElementById("snakeScore");
 
-// TODO change to use game's updateTime functions
-
-let lastTime = 0;
-let elapsed = 0;
 function gameLoop(time) {
-    elapsed += time - lastTime;
-    lastTime = time;
+    game.updateTime(time);
 
-    // update game every 200ms
-    if (elapsed >= 200) {
-        game.update();
-        elapsed %= 200;
-    }
-
-    // render game
     prevState = renderGame(game, time, canvas, ctx, ranOff, prevState);
 
     requestAnimationFrame(gameLoop);
+
+    scoreboard.textContent = String(game.length - 3)
 }
 
 // start game loop

@@ -41,7 +41,7 @@
             },
             {
                 "name": "Snake",
-                "content": "<h2>Snake</h2><canvas id=\"snakeCanvas\" width=\"300\" height=\"300\"></canvas><script src=\"../scripts/python.js\"></script>",
+                "content": "<h2>Snake</h2><h3 id=\"snakeScoreTitle\">Score: <h3 id=\"snakeScore\">0</h3></h3><canvas id=\"snakeCanvas\" width=\"300\" height=\"300\"></canvas><script src=\"../scripts/python.js\"></script>",
                 "children": [],
                 "imgPath": "snake.png",
                 "links": ["scripts/snake.js"]

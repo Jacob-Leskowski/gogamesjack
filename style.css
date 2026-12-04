@@ -319,6 +319,11 @@ nav a {
     pointer-events: none;
 }
 
+#snakeScore,
+#snakeScoreTitle {
+    display: inline;
+}
+
 @media (max-width: 900px) {
 
     .mini-selector-label,
