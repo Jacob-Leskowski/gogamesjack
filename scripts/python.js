@@ -48,7 +48,7 @@ class Color {
     }
 
     multi(other) {
-        return new Color(this.r * other, this.g * other, this.b + other, this.a);
+        return new Color(this.r * other, this.g * other, this.b * other, this.a);
     }
 
     eq(other) {
@@ -56,9 +56,9 @@ class Color {
     }
 
     toString() {
-        const hexR = (255 - this.r).toString(16).padStart(2, '0');
-        const hexG = (255 - this.g).toString(16).padStart(2, '0');
-        const hexB = (255 - this.b).toString(16).padStart(2, '0');
+        const hexR = (this.r).toString(16).padStart(2, '0');
+        const hexG = (this.g).toString(16).padStart(2, '0');
+        const hexB = (this.b).toString(16).padStart(2, '0');
         if (this.a === 255) {
             return `#${hexR}${hexG}${hexB}`;
         }
@@ -443,12 +443,13 @@ function renderGame(game, time, canvas, ctx, offsets, prevState) {
             const centerY = offsetY + (y * scalar) + (scalar / 2);
 
             // weights
-            const bias = 0.8;
+            const radBias = 0.8;
+            const colorBias = 0.7;
 
             // radius calc
             const targetRad = getRadius(val, time, game.length, phaseShift);
             const prevRad = prevRadiuses[x][y];
-            prevRadiuses[x][y] = ((1 - bias) * targetRad) + (bias * prevRad)
+            prevRadiuses[x][y] = ((1 - radBias) * targetRad) + (radBias * prevRad)
 
             // color calc
             let targetColor;
@@ -462,7 +463,7 @@ function renderGame(game, time, canvas, ctx, offsets, prevState) {
                 targetColor = new Color(128, 128, 128);
             }
             const prevRGB = prevColors[x][y];
-            prevColors[x][y] = targetColor.multi(1 - bias).add(prevRGB.multi(bias))
+            prevColors[x][y] = targetColor.multi(1 - colorBias).add(prevRGB.multi(colorBias))
             ctx.fillStyle = prevColors[x][y].toString();
 
             ctx.beginPath();
