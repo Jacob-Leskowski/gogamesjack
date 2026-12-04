@@ -89,9 +89,8 @@ function printboard(board) {
 }
 
 class Game {
-    constructor(size, length = 3) {
+    constructor(size) {
         this.size = size;
-        this.length = length;
         this.badApple();
         this.createGame();
         this.elapsed = 0;
@@ -101,6 +100,7 @@ class Game {
     }
 
     updateTime(time) {
+        console.log(this.length);
         this.elapsed += time - this.lastTime;
         this.lastTime = time;
         this.updateRequest();
@@ -111,7 +111,12 @@ class Game {
             const head = this.find(-2);
             const oldHead = this.maxLoc();
             const newHead = oldHead.add(this.dir);
-            this.set(head, 0);
+            if (this.find(1) === null) {
+                this.set(head, -1);
+                this.length--;
+            } else {
+                this.set(head, 0);
+            }
             this.set(newHead, this.get(newHead) - 2);
             if (this.get(newHead) == -3) {
                 this.set(newHead, -2)
@@ -348,6 +353,7 @@ class Game {
             } else {
                 console.log("Loser");
             }
+            this.length = 3;
             this.createGame();
         }
     }
@@ -384,6 +390,7 @@ class Game {
     }
 
     createSnake() {
+        this.length = 3;
         this.set(new int2(this.size.x / 3, this.size.y / 2), -2);
     }
 
@@ -465,6 +472,8 @@ function renderGame(game, time, canvas, ctx, offsets, prevState) {
             const targetRad = getRadius(val, time, game.length, phaseShift);
             const prevRad = prevRadiuses[x][y];
             prevRadiuses[x][y] = ((1 - radBias) * targetRad) + (radBias * prevRad)
+
+            // https://www.desmos.com/calculator/zeonplwc3k
 
             // color calc
             let targetColor;
