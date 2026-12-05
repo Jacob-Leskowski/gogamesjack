@@ -1,3 +1,5 @@
+const robot = false;
+
 class int2 {
     constructor(x, y) {
         this.x = Math.trunc(x);
@@ -100,7 +102,6 @@ class Game {
     }
 
     updateTime(time) {
-        console.log(this.length);
         this.elapsed += time - this.lastTime;
         this.lastTime = time;
         this.updateRequest();
@@ -141,7 +142,7 @@ class Game {
     badApple() {
         const boardScale = Math.sqrt(this.size.y * this.size.x);
         this.maxApple = Math.max(Math.round(-10.2043 + (5.53669 * Math.log(boardScale))), 1);
-        // this.maxApple *= 3;
+        this.maxApple *= 1.2;
     }
 
     toString() {
@@ -325,6 +326,7 @@ class Game {
             return false;
         }
         this.dir = newDir.copy();
+        this.forceUpdate(performance.now());
         return true;
     }
 
@@ -351,7 +353,7 @@ class Game {
             if (running) {
                 console.log("Winner!");
             } else {
-                console.log("Loser");
+                console.log(`Loser: ${this.length - 3}`);
             }
             this.length = 3;
             this.createGame();
@@ -416,6 +418,18 @@ class Game {
         this.createFood();
         this.dir = new int2(1, 0);
     }
+
+    normalize() {
+        let tempBoard = [];
+        for (let y = 0; y < this.size.y; y++) {
+            let tempRow = [];
+            for (let x = 0; x < this.size.x; x++) {
+                tempRow.push(Math.min(Math.max(this.get(new int2(x, y)), -2), 1));
+            }
+            tempBoard.push(tempRow);
+        }
+        return tempBoard;
+    }
 }
 
 function radiusCircle(val, time, length, phaseShift) {
@@ -455,6 +469,7 @@ function renderGame(game, time, canvas, ctx, offsets, prevState) {
     // prev states
     let prevRadiuses = prevState[0];
     let prevColors = prevState[1];
+    let olderRadiuses = prevState[2];
 
     ctx.clearRect(0, 0, width, height);
     for (let y = 0; y < game.size.y; y++) {
@@ -464,14 +479,37 @@ function renderGame(game, time, canvas, ctx, offsets, prevState) {
             const centerX = offsetX + (x * scalar) + (scalar / 2);
             const centerY = offsetY + (y * scalar) + (scalar / 2);
 
-            // weights
-            const radBias = 0.8;
+            // color weigh
             const colorBias = 0.7;
 
-            // radius calc
-            const targetRad = getRadius(val, time, game.length, phaseShift);
-            const prevRad = prevRadiuses[x][y];
-            prevRadiuses[x][y] = ((1 - radBias) * targetRad) + (radBias * prevRad)
+            if (val != 0) {
+
+                // rad weight
+                const radBias = 0.8;
+
+                // radius calc
+                const targetRad = getRadius(val, time, game.length, phaseShift);
+                const prevRad = prevRadiuses[x][y];
+                prevRadiuses[x][y] = ((1 - radBias) * targetRad) + (radBias * prevRad)
+            } else {
+                const damping = 0.22;
+                const frequency = 0.42;
+
+                const a = 2 * Math.exp(-damping) * Math.cos(frequency);
+                const b = Math.exp(-2 * damping);
+
+                const targetRad = getRadius(val, time, game.length, phaseShift);
+
+                const prevRad = prevRadiuses[x][y];
+                const olderRad = olderRadiuses[x][y];
+
+                const newRad = targetRad
+                    + a * (prevRad - targetRad)
+                    - b * (olderRad - targetRad);
+
+                olderRadiuses[x][y] = prevRad;
+                prevRadiuses[x][y] = newRad;
+            }
 
             // https://www.desmos.com/calculator/zeonplwc3k
 
@@ -490,14 +528,17 @@ function renderGame(game, time, canvas, ctx, offsets, prevState) {
             prevColors[x][y] = targetColor.multi(1 - colorBias).add(prevRGB.multi(colorBias))
             ctx.fillStyle = prevColors[x][y].toString();
 
+            let projectedRadius = prevRadiuses[x][y] * baseRadius;
+            projectedRadius = Math.max(0, Math.min(projectedRadius, 0.765 * baseRadius));
+
             ctx.beginPath();
-            ctx.arc(centerX, centerY, prevRadiuses[x][y] * baseRadius, 0, Math.PI * 2);
+            ctx.arc(centerX, centerY, projectedRadius, 0, Math.PI * 2);
 
             //ctx.fillStyle = "#808080";
             ctx.fill();
         }
     }
-    return [prevRadiuses, prevColors];
+    return [prevRadiuses, prevColors, olderRadiuses];
 }
 
 // arrow key & wasd key event listener
@@ -516,7 +557,6 @@ document.addEventListener("keydown", (event) => {
     if (direction !== null) {
         event.preventDefault();
         game.changeDir(direction);
-        game.forceUpdate(performance.now());
     }
 });
 
@@ -558,7 +598,8 @@ canvasResizeObserver.observe(canvasContainer);
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 
-// game loop
+// #region Prerendering
+
 let ranOff = [];
 for (let y = 0; y < game.size.y; y++) {
     let ranOffRow = [];
@@ -588,12 +629,169 @@ for (let y = 0; y < game.size.y; y++) {
     prevRGB.push(rowGB);
 }
 
-let prevState = [prevRad, prevRGB];
+let olderRadiuses = [];
+for (let y = 0; y < game.size.y; y++) {
+    let olderRow = [];
+    for (let x = 0; x < game.size.x; x++) {
+        olderRow.push(smallest);
+    }
+    olderRadiuses.push(olderRow);
+}
+
+let prevState = [prevRad, prevRGB, olderRadiuses];
 
 const scoreboard = document.getElementById("snakeScore");
 
+// #endregion
+
+function getBestMove(grid) {
+    // ai code
+    const rows = grid.length;
+    const cols = grid[0].length;
+
+    const directions = [
+        new int2(0, -1),
+        new int2(-1, 0),
+        new int2(1, 0),
+        new int2(0, 1)
+    ];
+
+    function wrap(pos) {
+        return new int2(
+            (pos.x + cols) % cols,
+            (pos.y + rows) % rows
+        );
+    }
+
+    function get(pos) {
+        return grid[pos.y][pos.x];
+    }
+
+    function key(pos) {
+        return pos.y * cols + pos.x;
+    }
+
+    // Find the snake's head
+    let start = null;
+
+    for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+            if (grid[y][x] === -2) {
+                start = new int2(x, y);
+            }
+        }
+    }
+
+    if (start === null) return game.dir;
+
+    // Find all legal starting moves
+    const validMoves = directions.filter(dir => {
+        const next = wrap(start.add(dir));
+
+        return (
+            !dir.add(game.dir).eq(new int2(0, 0)) &&
+            get(next) <= 0 &&
+            get(next) !== -2
+        );
+    });
+
+    if (validMoves.length === 0) return game.dir;
+
+    // Search for the nearest reachable apple
+    const visited = new Set([key(start)]);
+    const queue = [];
+
+    for (const dir of validMoves) {
+        const next = wrap(start.add(dir));
+
+        visited.add(key(next));
+        queue.push([next, dir]);
+    }
+
+    let head = 0;
+
+    while (head < queue.length) {
+        const [pos, firstMove] = queue[head++];
+
+        if (get(pos) === -1) {
+            return firstMove;
+        }
+
+        for (const dir of directions) {
+            const next = wrap(pos.add(dir));
+
+            if (
+                get(next) > 0 ||
+                visited.has(key(next))
+            ) continue;
+
+            visited.add(key(next));
+            queue.push([next, firstMove]);
+        }
+    }
+
+    // Count reachable spaces using flood fill
+    function countSpace(pos) {
+        const seen = new Set([
+            key(start),
+            key(pos)
+        ]);
+
+        const queue = [pos];
+        let head = 0;
+
+        while (head < queue.length) {
+            const current = queue[head++];
+
+            for (const dir of directions) {
+                const next = wrap(current.add(dir));
+
+                if (
+                    get(next) > 0 ||
+                    seen.has(key(next))
+                ) continue;
+
+                seen.add(key(next));
+                queue.push(next);
+            }
+        }
+
+        return queue.length;
+    }
+
+    // If no apple is reachable, maximize open space
+    let bestMove = validMoves[0];
+    let bestScore = -Infinity;
+
+    for (const dir of validMoves) {
+        const next = wrap(start.add(dir));
+        const score = countSpace(next);
+
+        if (score > bestScore) {
+            bestScore = score;
+            bestMove = dir;
+        }
+    }
+
+    return bestMove;
+}
+
+// #region Game Loop
+
+
 function gameLoop(time) {
-    game.updateTime(time);
+    if (robot) {
+        const move = getBestMove(game.board);
+
+        if (move !== null) {
+            game.dir = move.copy();
+        }
+
+        game.update();
+    } else {
+        game.updateTime(time);
+    }
+
 
     prevState = renderGame(game, time, canvas, ctx, ranOff, prevState);
 
@@ -601,6 +799,8 @@ function gameLoop(time) {
 
     scoreboard.textContent = String(game.length - 3)
 }
+
+// #endregion
 
 // start game loop
 requestAnimationFrame(gameLoop);
