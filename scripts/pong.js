@@ -21,6 +21,10 @@ class int2 {
         return `(${this.x}, ${this.y})`;
     }
 
+    direction(other) {
+        return new int2(other.x - this.x, other.y - this.y);
+    }
+
     distance(other) {
         return Math.sqrt(Math.pow(this.x - other.x, 2) + Math.pow(this.y - other.y, 2));
     }
@@ -55,6 +59,10 @@ class float2 {
 
     toString() {
         return `(${this.x}, ${this.y})`;
+    }
+
+    direction(other) {
+        return new float2(other.x - this.x, other.y - this.y);
     }
 
     distance(other) {
@@ -127,12 +135,26 @@ function printboard(board) {
 class Ball {
     constructor() {
         this.pos = new float2(0, 0);
-        this.vocity = new float2(0, 0);
-        this.acceleration = new float2(0, 0);
+        this.vel = new float2(0, 0);
+        this.acc = new float2(0, 0);
     }
 }
 
-function newtonianGravity(ball) {
+class Hole {
+    constructor(black = false, strength = 1.0, pos = new float2(0, 0)) {
+        this.black = black;
+        this.strength = strength;
+        this.pos = pos;
+        this.radius = Math.sqrt(this.strength);
+    }
 
-    let gravitationalField = [];
+    pushPull(ball) {
+        const distance = this.pos.distance(ball.pos) - this.radius;
+        const direction = this.pos.direction(ball.pos);
+        let force = this.strength / Math.pow(distance, 2);
+        if (!this.black) {
+            force = -force;
+        }
+        ball.acc = ball.acc.add(direction.multi(force));
+    }
 }
