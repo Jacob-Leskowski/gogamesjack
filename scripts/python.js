@@ -1,7 +1,75 @@
-import int2 from "./int2.js";
-import Color from "./color.js";
+const robot = true;
 
-const robot = false;
+class int2 {
+    constructor(x, y) {
+        this.x = Math.trunc(x);
+        this.y = Math.trunc(y);
+    }
+
+    add(other) {
+        return new int2(this.x + other.x, this.y + other.y);
+    }
+
+    sub(other) {
+        return new int2(this.x - other.x, this.y - other.y);
+    }
+
+    eq(other) {
+        return this.x == other.x && this.y == other.y;
+    }
+
+    toString() {
+        return `(${this.x}, ${this.y})`;
+    }
+
+    distance(other) {
+        return Math.sqrt(Math.pow(this.x - other.x, 2) + Math.pow(this.y - other.y, 2));
+    }
+
+    length() {
+        return this.distance(new int2(0, 0));
+    }
+
+    copy() {
+        return new int2(this.x, this.y);
+    }
+}
+
+class Color {
+    constructor(r, g, b, a = 255) {
+        this.r = Math.min(Math.max(Math.round(r), 0), 255);
+        this.g = Math.min(Math.max(Math.round(g), 0), 255);
+        this.b = Math.min(Math.max(Math.round(b), 0), 255);
+        this.a = Math.min(Math.max(Math.round(a), 0), 255);
+    }
+
+    add(other) {
+        return new Color(this.r + other.r, this.g + other.g, this.b + other.b, this.a + other.a);
+    }
+
+    multi(other) {
+        return new Color(this.r * other, this.g * other, this.b * other, this.a);
+    }
+
+    eq(other) {
+        return this.r == other.r && this.g == other.g && this.b == other.b && this.a == other.a;
+    }
+
+    toString() {
+        const hexR = (this.r).toString(16).padStart(2, '0');
+        const hexG = (this.g).toString(16).padStart(2, '0');
+        const hexB = (this.b).toString(16).padStart(2, '0');
+        if (this.a === 255) {
+            return `#${hexR}${hexG}${hexB}`;
+        }
+        const hexA = (this.a).toString(16).padStart(2, '0');
+        return `#${hexR}${hexG}${hexB}${hexA}`;
+    }
+
+    copy() {
+        return new Color(this.r, this.g, this.b, this.a);
+    }
+}
 
 function randint(min, max) {
     min = Math.ceil(min);
@@ -29,6 +97,7 @@ class Game {
         this.lastTime = 0;
         this.speed = 220;
         this.lastForced = false;
+        this.alpha = null;
     }
 
     updateTime(time) {
@@ -39,14 +108,14 @@ class Game {
 
     forceUpdate(time) {
         if (this.elapsed < 50 && !this.lastForced) {
-            const head = this.find(-2);
+            this.alpha = this.find(-2);
             const oldHead = this.maxLoc();
             const newHead = oldHead.add(this.dir);
             if (this.find(1) === null) {
-                this.set(head, -1);
+                this.set(this.alpha, -1);
                 this.length--;
             } else {
-                this.set(head, 0);
+                this.set(this.alpha, 0);
             }
             this.set(newHead, this.get(newHead) - 2);
             if (this.get(newHead) == -3) {
@@ -66,7 +135,18 @@ class Game {
             this.lastForced = false;
             this.update();
             this.elapsed %= this.speed;
+        } else if (this.elpased >= 5) {
+            this.alpha = null;
         }
+    }
+
+    getAlpha() {
+        if (this.alpha === null) {
+            return null;
+        }
+        const returnableAlpha = this.alpha.copy();
+        this.alpha = null;
+        return returnableAlpha;
     }
 
     badApple() {
@@ -400,6 +480,18 @@ function renderGame(game, time, canvas, ctx, offsets, prevState) {
     let prevRadiuses = prevState[0];
     let prevColors = prevState[1];
     let olderRadiuses = prevState[2];
+
+    const alphaed = game.getAlpha();
+    if (alphaed !== null) {
+        const val = game.get(alphaed);
+        prevRadiuses[alphaed.y][alphaed.x] = getRadius(val, time, game.length, offsets[alphaed.y][alphaed.x]);
+        olderRadiuses[alphaed.y][alphaed.x] = prevRadiuses[alphaed.y][alphaed.x];
+        if (val == 0) {
+            prevColors[alphaed.y][alphaed.x] = new Color(128, 128, 128);
+        } else { // val == -1 
+            prevColors[alphaed.y][alphaed.x] = new Color(128, 128, 128);
+        }
+    }
 
     ctx.clearRect(0, 0, width, height);
     for (let y = 0; y < game.size.y; y++) {

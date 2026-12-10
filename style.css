@@ -30,6 +30,10 @@ body {
     color: var(--text-color);
 }
 
+canvas {
+    display: block;
+}
+
 .site-name {
     font-size: 1em;
     font-weight: bold;
@@ -317,6 +321,10 @@ nav a {
     height: 100%;
     z-index: 100000;
     pointer-events: none;
+}
+
+.inliner {
+    display: inline;
 }
 
 #snakeScore,
