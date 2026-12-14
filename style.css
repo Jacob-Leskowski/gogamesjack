@@ -18,10 +18,12 @@
     --large-local-color: #2CDD25;
     --large-multi-color: #5FA6EB;
     --basicEasing: cubic-bezier(0, 0, 0, 0.9);
+    --font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 html,
 body {
+    font-family: var(--font-family);
     margin: 0;
     padding: 0;
     height: 100%;
@@ -35,9 +37,9 @@ canvas {
 }
 
 .site-name {
-    font-size: 1em;
+    font-size: 1rem;
     font-weight: bold;
-    height: 2.5em;
+    height: 2.5rem;
     margin: 0;
     padding: 10px 0;
     border-bottom: 1px solid var(--border);
@@ -46,7 +48,7 @@ canvas {
 
 .page-body {
     display: flex;
-    height: calc(100vh - 2.5em);
+    height: calc(100vh - 2.5rem);
     min-height: 0;
     background-color: var(--backdrop-color);
     color: var(--text-color);
@@ -180,7 +182,7 @@ canvas {
 }
 
 .button-label {
-    font-size: 0.9em;
+    font-size: 0.9rem;
     text-align: center;
     margin-top: 8px;
 }
@@ -207,7 +209,7 @@ canvas {
 }
 
 .section-title {
-    font-size: 1em;
+    font-size: 1rem;
     font-weight: bold;
     margin: 10px 10px 5px 10px;
 }
@@ -257,22 +259,22 @@ nav a {
 
 .page-title {
     margin: 0px 10px;
-    font-size: 1em;
+    font-size: 1.25rem;
     font-weight: bold;
     border-bottom: 1px solid var(--border);
 }
 
 .miniIcon {
     margin: 4px 4px;
-    width: 2.2em;
-    height: 2.2em;
+    width: 2.2rem;
+    height: 2.2rem;
     border-radius: 100%;
 }
 
 .page-header {
     display: flex;
     align-items: center;
-    height: 3em;
+    height: 3rem;
     border-bottom: 1px solid var(--border);
 }
 
